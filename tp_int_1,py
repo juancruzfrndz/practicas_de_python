@@ -1,21 +1,17 @@
 
 def validar_genero(genero: str) -> bool:
-    """Valida que el género sea F, M o X."""
     return genero.upper() in ("F", "M", "X")
 
 
 def validar_legajo(legajo: str) -> bool:
-    """Valida que el legajo sea un entero de exactamente cinco cifras."""
     return legajo.isdigit() and len(legajo) == 5
 
 
 def validar_calificacion(calificacion: str) -> bool:
-    """Valida que la calificación sea un entero entre 1 y 10."""
     return calificacion.isdigit() and 1 <= int(calificacion) <= 10
 
 
 def validar_numero_materia(numero: str) -> bool:
-    """Valida que el número de materia esté entre 1 y 5."""
     return numero.isdigit() and 1 <= int(numero) <= 5
 
 
@@ -25,33 +21,37 @@ def ingresar_nombre() -> str:
 
 
 def ingresar_genero() -> str:
-    """Solicita un género válido: F, M o X."""
     genero = input("Ingrese el género (F/M/X): ").upper()
+
     while not validar_genero(genero):
         print("Género inválido. Ingrese F, M o X.")
         genero = input("Ingrese el género (F/M/X): ").upper()
+
     return genero
 
 
 def ingresar_legajo() -> int:
     legajo = input("Ingrese el legajo (5 cifras): ")
-    while len(legajo) == 5 and legajo:
+
+    while not validar_legajo(legajo):
         print("Legajo inválido. Debe contener exactamente cinco cifras.")
         legajo = input("Ingrese el legajo (5 cifras): ")
+
     return int(legajo)
 
 
 def ingresar_calificacion(numero_materia: int) -> int:
-    """Solicita una calificación entera entre 1 y 10."""
     nota = input(f"Ingrese la calificación de MATERIA_{numero_materia}: ")
+
     while not validar_calificacion(nota):
         print("Calificación inválida. Debe ser un entero entre 1 y 10.")
         nota = input(f"Ingrese la calificación de MATERIA_{numero_materia}: ")
+
     return int(nota)
 
 
 def cargar_datos():
-    
+
     matriz = []
     nombres = []
     generos = []
@@ -59,214 +59,288 @@ def cargar_datos():
 
     for i in range(30):
         print(f"\n--- ESTUDIANTE {i + 1} DE 30 ---")
+
         nombres.append(ingresar_nombre())
         generos.append(ingresar_genero())
 
         legajo = ingresar_legajo()
-        while not legajo(validar_legajo):
+
+        while legajo in legajos:
             print("Ese legajo ya fue ingresado. Debe ser único.")
             legajo = ingresar_legajo()
+
         legajos.append(legajo)
 
         fila = []
+
         for j in range(5):
             fila.append(ingresar_calificacion(j + 1))
+
         matriz.append(fila)
 
     return matriz, nombres, generos, legajos
 
 
 def calcular_promedio(fila: list) -> float:
-    """Calcula y retorna el promedio de las calificaciones de un estudiante."""
-    return sum(fila) / len(fila)
+
+    acum = 0
+
+    for i in range(len(fila)):
+        acum += fila[i]
+
+    return acum / len(fila)
 
 
 def calcular_promedios(matriz: list) -> list:
-    """Retorna una lista con el promedio de cada estudiante."""
+
     promedios = []
+
     for fila in matriz:
         promedios.append(calcular_promedio(fila))
+
     return promedios
 
 
 def mostrar_uno(matriz: list, nombres: list, generos: list,
                 legajos: list, promedios: list, indice: int) -> None:
-    """Muestra los datos de un estudiante según su índice."""
+
     print(f"\nNombre: {nombres[indice]}")
     print(f"Género: {generos[indice]}")
     print(f"Legajo: {legajos[indice]}")
     print(f"Calificaciones: {matriz[indice]}")
+
     if promedios:
         print(f"Promedio: {promedios[indice]:.2f}")
 
 
 def mostrar_todos(matriz: list, nombres: list, generos: list,
                   legajos: list, promedios: list) -> None:
-    """Recorre todos los estudiantes y llama a mostrar_uno."""
+
     for i in range(len(nombres)):
         print(f"\n========== ESTUDIANTE {i + 1} ==========")
-        mostrar_uno(matriz, nombres, generos, legajos, promedios, i)
+
+        mostrar_uno(
+            matriz, nombres, generos, legajos, promedios, i
+        )
 
 
 def ordenar_datos(matriz: list, nombres: list, generos: list,
-                  legajos: list, promedios: list, orden: str = "ASC") -> None:
-    """
-    Ordena todas las listas paralelas y la matriz según el promedio.
-    orden puede ser ASC o DESC.
-    """
-    indices = list(range(len(promedios)))
-    indices.sort(key=lambda i: promedios[i], reverse=(orden.upper() == "DESC"))
+                  legajos: list, promedios: list, orden: str = "ASC"):
 
-    matriz_ordenada = [matriz[i] for i in indices]
-    nombres_ordenados = [nombres[i] for i in indices]
-    generos_ordenados = [generos[i] for i in indices]
-    legajos_ordenados = [legajos[i] for i in indices]
-    promedios_ordenados = [promedios[i] for i in indices]
+    for i in range(len(promedios) - 1):
 
-    matriz[:] = matriz_ordenada
-    nombres[:] = nombres_ordenados
-    generos[:] = generos_ordenados
-    legajos[:] = legajos_ordenados
-    promedios[:] = promedios_ordenados
+        for j in range(i + 1, len(promedios)):
+
+            if orden == "ASC":
+                condicion = promedios[i] > promedios[j]
+
+            else:
+                condicion = promedios[i] < promedios[j]
+
+            if condicion:
+
+                aux = promedios[i]
+                promedios[i] = promedios[j]
+                promedios[j] = aux
+
+                aux = nombres[i]
+                nombres[i] = nombres[j]
+                nombres[j] = aux
+
+                aux = generos[i]
+                generos[i] = generos[j]
+                generos[j] = aux
+
+                aux = legajos[i]
+                legajos[i] = legajos[j]
+                legajos[j] = aux
+
+                aux = matriz[i]
+                matriz[i] = matriz[j]
+                matriz[j] = aux
 
 
 def promedio_por_materia(matriz: list) -> list:
-    """Retorna el promedio general de cada una de las cinco materias."""
+
     promedios_materias = []
+
     for j in range(5):
+
         suma = 0
+
         for i in range(len(matriz)):
             suma += matriz[i][j]
+
         promedios_materias.append(suma / len(matriz))
+
     return promedios_materias
 
 
 def mostrar_una_materia(promedios_materias: list, indice: int) -> None:
-    """Muestra el promedio de una materia."""
+
     print(f"MATERIA_{indice + 1}: {promedios_materias[indice]}")
 
 
 def mostrar_materias_mayor_promedio(promedios_materias: list) -> None:
-    """Muestra todas las materias que comparten el mayor promedio."""
-    mayor = max(promedios_materias)
+
+    mayor = promedios_materias[0]
+
+    for i in range(1, len(promedios_materias)):
+
+        if promedios_materias[i] > mayor:
+            mayor = promedios_materias[i]
+
     print(f"Mayor promedio general: {mayor}")
+
     for i in range(len(promedios_materias)):
+
         if promedios_materias[i] == mayor:
             mostrar_una_materia(promedios_materias, i)
 
 
 def buscar_por_legajo(legajos: list, legajo: int) -> int:
-    """Busca un legajo y retorna su índice; retorna -1 si no existe."""
+
     for i in range(len(legajos)):
+
         if legajos[i] == legajo:
             return i
+
     return -1
 
 
 def contar_calificaciones(matriz: list, numero_materia: int) -> list:
-    """
-    Cuenta las apariciones de las notas 1 a 10 en una materia.
-    numero_materia se recibe desde 1 hasta 5.
-    La posición 0 del resultado cuenta la nota 1.
-    """
+
     frecuencias = [0] * 10
     indice_materia = numero_materia - 1
 
     for i in range(len(matriz)):
+
         nota = matriz[i][indice_materia]
         frecuencias[nota - 1] += 1
 
     return frecuencias
-""""""""""""""
-
-
-
-
 
 
 def opcion_1():
-    """Opción 1: carga la matriz y las listas."""
+
     print("\nCARGA DE DATOS")
+
     matriz, nombres, generos, legajos = cargar_datos()
+
     promedios = []
+
     print("\nLos datos se cargaron correctamente.")
+
     return matriz, nombres, generos, legajos, promedios
 
 
 def opcion_2(matriz, nombres, generos, legajos, promedios):
-    """Opción 2: muestra todos los datos."""
+
     mostrar_todos(matriz, nombres, generos, legajos, promedios)
 
 
 def opcion_3(matriz):
-    """Opción 3: calcula y retorna los promedios de los estudiantes."""
+
     promedios = calcular_promedios(matriz)
+
     print("\nPromedios calculados:")
+
     for i in range(len(promedios)):
         print(f"Estudiante {i + 1}: {promedios[i]:.2f}")
+
     return promedios
 
 
 def opcion_4(matriz, nombres, generos, legajos, promedios):
-    """Opción 4: ordena y muestra los estudiantes por promedio descendente."""
+
     if not promedios:
         promedios = calcular_promedios(matriz)
 
     ordenar_datos(
         matriz, nombres, generos, legajos, promedios, "DESC"
     )
+
     print("\nEstudiantes ordenados por promedio (DESCENDENTE):")
-    biblioteca.mostrar_todos(matriz, nombres, generos, legajos, promedios)
+
+    mostrar_todos(matriz, nombres, generos, legajos, promedios)
+
     return promedios
 
 
 def opcion_5(matriz):
-    """Opción 5: muestra la/s materia/s con mayor promedio general."""
+
     promedios_materias = promedio_por_materia(matriz)
+
     print("\nPromedios generales por materia:")
+
     for i in range(len(promedios_materias)):
         mostrar_una_materia(promedios_materias, i)
 
     print("\nMateria/s con mayor promedio:")
+
     mostrar_materias_mayor_promedio(promedios_materias)
 
 
 def opcion_6(matriz, nombres, generos, legajos, promedios):
-    """Opción 6: busca un estudiante por legajo y muestra todos sus datos."""
+
     if not promedios:
         promedios = calcular_promedios(matriz)
 
     dato = input("Ingrese el legajo que desea buscar: ").strip()
+
     while not validar_legajo(dato):
         print("El legajo debe tener exactamente cinco cifras.")
         dato = input("Ingrese el legajo que desea buscar: ").strip()
 
     indice = buscar_por_legajo(legajos, int(dato))
+
     if indice == -1:
         print("No se encontró un estudiante con ese legajo.")
+
     else:
         print("\nEstudiante encontrado:")
+
         mostrar_uno(
             matriz, nombres, generos, legajos, promedios, indice
         )
+
     return promedios
 
 
 def opcion_7(matriz):
-    """Opción 7: cuenta cuántas veces aparece cada nota en una materia."""
+
     numero = input("Ingrese el número de materia (1 a 5): ").strip()
+
     while not validar_numero_materia(numero):
         print("Materia inválida. Ingrese un número entre 1 y 5.")
         numero = input("Ingrese el número de materia (1 a 5): ").strip()
 
     frecuencias = contar_calificaciones(matriz, int(numero))
+
     print(f"\nFrecuencia de calificaciones en MATERIA_{numero}:")
+
     for i in range(len(frecuencias)):
         print(f"Nota {i + 1}: {frecuencias[i]} vez/veces")
 
 
+def opcion_9(matriz, nombres, generos, legajos, promedios):
+
+    if not promedios:
+        promedios = calcular_promedios(matriz)
+
+    ordenar_datos(
+        matriz, nombres, generos, legajos, promedios, "ASC"
+    )
+
+    print("\nEstudiantes ordenados por promedio (ASCENDENTE):")
+
+    mostrar_todos(matriz, nombres, generos, legajos, promedios)
+
+    return promedios
+
+
 def mostrar_menu():
-    """Muestra las opciones disponibles."""
+
     print("\n========== MENÚ PRINCIPAL ==========")
     print("1 - Cargar datos")
     print("2 - Mostrar todos los datos")
@@ -276,10 +350,11 @@ def mostrar_menu():
     print("6 - Buscar estudiante por legajo")
     print("7 - Contar calificaciones de una materia")
     print("8 - Salir")
+    print("9 - Ordenar y mostrar por promedio ASC")
 
 
 def main():
-    """Controla el menú y evita operar antes de cargar los datos."""
+
     matriz = []
     nombres = []
     generos = []
@@ -287,38 +362,58 @@ def main():
     promedios = []
 
     while True:
+
         mostrar_menu()
+
         opcion = input("Seleccione una opción: ").strip()
 
         if opcion == "1":
+
             matriz, nombres, generos, legajos, promedios = opcion_1()
 
         elif not matriz:
+
             print("Primero debe cargar los datos con la opción 1.")
 
         else:
+
             match opcion:
+
                 case "2":
-                    opcion_2(matriz, nombres, generos, legajos, promedios)
+                    opcion_2(
+                        matriz, nombres, generos, legajos, promedios
+                    )
+
                 case "3":
                     promedios = opcion_3(matriz)
+
                 case "4":
                     promedios = opcion_4(
                         matriz, nombres, generos, legajos, promedios
                     )
+
                 case "5":
                     opcion_5(matriz)
+
                 case "6":
                     promedios = opcion_6(
                         matriz, nombres, generos, legajos, promedios
                     )
+
                 case "7":
                     opcion_7(matriz)
+
                 case "8":
                     print("Programa finalizado.")
                     break
+
+                case "9":
+                    promedios = opcion_9(
+                        matriz, nombres, generos, legajos, promedios
+                    )
+
                 case _:
-                    print("Opción inválida. Ingrese un número del 1 al 8.")
+                    print("Opción inválida. Ingrese un número del 1 al 9.")
 
 
 if __name__ == "__main__":

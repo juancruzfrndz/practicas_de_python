@@ -1,0 +1,1 @@
+legajo=int(input("ingrese su legajo: "))
