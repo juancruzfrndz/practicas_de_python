@@ -1,0 +1,5 @@
+Legajo,Nombre,Genero,Nota 1,Nota 2,Nota 3,Nota 4,Nota 5,Promedio
+12345,Chaparron Bonaparte,M,8,9,7,6,10,0
+23456,Dona Florinda,F,6,5,7,8,9,0
+34567,Doctor Chapatin,M,9,5,6,7,8,0
+45678,Don Ramon,M,4,6,5,4,5,0
