@@ -154,18 +154,15 @@ def cargar_estudiante(estudiantes):
 
 
 def normalizar_datos(estudiantes):
-    """Convierte nombre y género a mayúsculas mediante map y lambda."""
+    """Convierte nombre y género a mayúscula"""
     normalizados = list(map(
-        lambda estud: {**estud, "nombre": estud["nombre"].upper(),
-                   "genero": estud["genero"].upper()},
-        estudiantes
-    ))
+        lambda estud: {**estud, "nombre": estud["nombre"].upper(),"genero": estud["genero"].upper()},estudiantes))
     estudiantes[:] = normalizados
     print("Datos normalizados.")
 
 
 def calcular_promedios(estudiantes):
-    """Calcula los promedios con lambda y map y los guarda en cada diccionario."""
+    """Calcula los promedios y los guarda en cada diccionario"""
     promedio = lambda notas: sum(notas) / len(notas)
     actualizados = list(map(lambda estud: {**estud, "promedio": promedio(estud["notas"])}, estudiantes))
     estudiantes[:] = actualizados
@@ -181,27 +178,38 @@ def mostrar_estudiante(estudiante):
 
 
 def mostrar_todos(estudiantes):
-    """Muestra el encabezado y todos los estudiantes."""
+    """Muestra el encabezado y todos los estudiantes"""
     print("LEGAJO | NOMBRE | GENERO | N1 | N2 | N3 | N4 | N5 | PROM.")
     for estudiante in estudiantes:
         mostrar_estudiante(estudiante)
 
 
 def ordenar_estudiantes(estudiantes, orden):
-    """Devuelve los estudiantes ordenados por promedio ASC o DESC."""
-    ordenados = sorted(estudiantes, key=lambda estud: estud["promedio"])
+    """Devuelve los estudiantes ordenados por promedio ASC o DESC"""
+
+    ordenados = estudiantes
 
     if orden == "DESC":
-        for i in range(len(ordenados) // 2):
-            auxiliar = ordenados[i]
-            ordenados[i] = ordenados[len(ordenados) - 1 - i]
-            ordenados[len(ordenados) - 1 - i] = auxiliar
+        for i in range(len(ordenados)):
+            for j in range(len(ordenados) - 1):
+                if ordenados[j]["promedio"] < ordenados[j + 1]["promedio"]:
+                    auxiliar = ordenados[j]
+                    ordenados[j] = ordenados[j + 1]
+                    ordenados[j + 1] = auxiliar
+
+    elif orden == "ASC":
+        for i in range(len(ordenados)):
+            for j in range(len(ordenados) - 1):
+                if ordenados[j]["promedio"] > ordenados[j + 1]["promedio"]:
+                    auxiliar = ordenados[j]
+                    ordenados[j] = ordenados[j + 1]
+                    ordenados[j + 1] = auxiliar
 
     return ordenados
 
 
 def opcion_ordenar(estudiantes):
-    """Solicita el sentido de ordenamiento y muestra los datos ordenados."""
+    """Solicita el ordenamiento y muestra los datos ordenados"""
     print("1 - Ascendente")
     print("2 - Descendente")
     opcion = input("Seleccione: ").strip()
@@ -217,7 +225,7 @@ def opcion_ordenar(estudiantes):
 
 
 def filtrar_promedios_menores_a_cuatro(estudiantes):
-    """Filtra usando filter y lambda los promedios menores a cuatro."""
+    """Filtra los promedios menores a cuatro"""
     filtrados = list(filter(lambda estud: estud["promedio"] < 4, estudiantes))
     if len(filtrados) == 0:
         print("No hay estudiantes con promedio menor a 4.")
